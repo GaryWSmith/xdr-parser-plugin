@@ -6,7 +6,7 @@
 //$IIXDR,C,28.69,C,ENV_OUTSIDE_T,P,101400,P,ENV_ATMOS_P,H,47.38,P,ENV_OUTSIDE_H*0A
 //$IIXDR,H,47.38,P,ENV_OUTSIDE_H*30
 //$IIXDR,P,101400,P,ENV_ATMOS_P*03
-
+//$YDXDR,A,11.25,D,Yaw,A,0.00,D,Pitch,A,-3.75,D,Roll*67
 
 
 const m_hex = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F']
@@ -48,7 +48,7 @@ function getTalkerStr(sentence) {
   return sentence.substr(1,2);
 };
 
-function initObjArr(dataStr, talkerStr) { 	// create & initialise objArr from the XDR sentence  
+function initObjArr(dataStr, talkerStr, app) { 	// create & initialise objArr from the XDR sentence
   var xdrDataArr = dataStr.split(",");
   let xdrObjArr = [];
   for (let i=0; i < xdrDataArr.length; i+=4) {
@@ -56,12 +56,13 @@ function initObjArr(dataStr, talkerStr) { 	// create & initialise objArr from th
     xdrObj.talker = talkerStr;
     xdrObj.name = xdrDataArr[i+3];
     xdrObj.data = xdrDataArr[i+1];
+    app.debug('XDR obj: ' + xdrObj.name + ', ' + xdrObj.data);
     xdrObjArr.push(xdrObj);
   }
   return xdrObjArr;
 };
 
-function fillObjArr(objArr, dictionary) {         // match & fill objArr with expression & sk_path values from dictionary 
+function fillObjArr(objArr, dictionary, app) {         // match & fill objArr with expression & sk_path values from dictionary
 var mexp = require('math-expression-evaluator');  // npm install math-expression-evaluator
   for (let j=0; j<objArr.length; j++) {
     for (let l=0; l<dictionary.definitions.length; l++)
@@ -78,20 +79,21 @@ var mexp = require('math-expression-evaluator');  // npm install math-expression
 };
 
 let attitudeObj = {"roll" : 0, "pitch" : 0, "yaw" : 0};  // "rolling association only between elements of the attitude object"
-function fillValueArr(objArr){
+function fillValueArr(objArr, app){
   let ValObjArr = [];
   for (let i=0; i < objArr.length; i++) {
     let skValObj = { "path" : "", "value" : ''};
     skValObj.path = objArr[i].sk_path;
 
-    if (objArr[i].sk_path == "navigation.attitude") {
-      if (objArr[i].name == "ROLL")
+    if (objArr[i].sk_path === "navigation.attitude") {
+      if (objArr[i].name.toLowerCase() === "roll")
         attitudeObj.roll = objArr[i].data
-      if (objArr[i].name == "PTCH")
+      if (objArr[i].name.toLowerCase() === "ptch" || objArr[i].name.toLowerCase() === "pitch")
         attitudeObj.pitch = objArr[i].data
-      if (objArr[i].name == "YAW")
+      if (objArr[i].name.toLowerCase() === "yaw")
         attitudeObj.yaw = objArr[i].data
       skValObj.value = attitudeObj;
+      app.debug('Attitude: ' + attitudeObj.roll + ', ' + attitudeObj.pitch + ', ' + attitudeObj.yaw);
     }
     else {
       skValObj.value = objArr[i].data; 
@@ -103,9 +105,9 @@ function fillValueArr(objArr){
   return ValObjArr;
 };
 
-function generateDelta(objArr){
+function generateDelta(objArr, app){
   let sourceObj = { "label": "XDR-Parser", "type": "NMEA0183", "talker": objArr[0].talker, "sentence": "XDR" };
-  var skValArr = fillValueArr(objArr);
+  var skValArr = fillValueArr(objArr, app);
   if (skValArr == '')
     return null;
   let updatesArr = [{ "source" : sourceObj, "values" : skValArr}];    
@@ -113,25 +115,26 @@ function generateDelta(objArr){
   return skDeltaObj;
 };
 
-function processXDR(xdrStr, dictionary) { 
+function processXDR(xdrStr, dictionary, app) {
   xdrStr = xdrStr.trim();  
   if ( (isXDR(xdrStr)) && chkSumOK(xdrStr) ) {
     var dataStr = getDataStr(xdrStr);
     var talkerStr = getTalkerStr(xdrStr);
-    var objArr = initObjArr(dataStr, talkerStr);
-    fillObjArr(objArr, dictionary);
+    var objArr = initObjArr(dataStr, talkerStr, app);
+    app.debug('XDR received: ' + xdrStr + ' -> ' + dataStr + ", " + talkerStr);
+    fillObjArr(objArr, dictionary, app);
     return objArr;
   }
   else
     return null;
 };
 
-module.exports = function main(nmeaSentence, dictionary){
+module.exports = function main(nmeaSentence, dictionary, app){
   if ((dictionary == null) || (nmeaSentence == null))
     return null;
-  var objArr = processXDR(nmeaSentence, dictionary);      
+  var objArr = processXDR(nmeaSentence, dictionary, app);
     if (objArr != null){
-      var skDelta = generateDelta(objArr);
+      var skDelta = generateDelta(objArr, app);
       if (skDelta != null){					
         return (skDelta); 				   
       }
