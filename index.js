@@ -45,14 +45,13 @@ module.exports = function (app) {
       }
 
     xdrProcCallback = (string) => {	
-	var skDeltaObj = processSentence(string, dictionary);
+	var skDeltaObj = processSentence(string, dictionary, app);
 	if (skDeltaObj != null){
           app.handleMessage('xdrParser-plugin', skDeltaObj);
         }};
  
     app.signalk.on(sentenceEventName, xdrProcCallback);
     app.debug('Plugin started');
-    app.setProviderStatus("Processing XDR Strings."); 
   };
 
   plugin.stop = function () {
@@ -62,7 +61,6 @@ module.exports = function (app) {
       xdrProcCallback = undefined;
     }
      app.debug('Plugin stopped');
-     app.setProviderStatus("Plugin stopped."); 
   };
 
    plugin.schema = {
