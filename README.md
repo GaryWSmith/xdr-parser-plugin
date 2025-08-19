@@ -53,13 +53,13 @@ This is an example of the dictionary as it is stored internally:
 ## 	navigation.attitude
 The path "navigation.attitude" contains three values (roll, paitch, yaw) instead of a single value as most path have. To properly populate the "navigation.attitude" path you should specify which value(s) the XDR should assign. The way to do this is to add .roll, .pitch or .yaw to the sk_path. 
 Here is an example:
-{
-  "type": "Attitude",
-  "data": "angle",
-  "units": "deg",
-  "name": "Roll",
-  "expression": "(x*pi/180)",
-  "sk_path": "navigation.attitude.roll"
+
+    {"type": "Attitude",
+      "data": "angle",
+      "units": "deg",
+      "name": "Roll",
+      "expression": "(x*pi/180)",
+      "sk_path": "navigation.attitude.roll" }
 
 
 If attitude data is devided over multiple XDR messages, only the value(s) in the messages will be updated, other value(s) will remain unchanged.
