@@ -80,25 +80,37 @@ var mexp = require('math-expression-evaluator');  // npm install math-expression
 let attitudeObj = {"roll" : 0, "pitch" : 0, "yaw" : 0};  // "rolling association only between elements of the attitude object"
 function fillValueArr(objArr){
   let ValObjArr = [];
+  let attitudeUpdated = false;
   for (let i=0; i < objArr.length; i++) {
     let skValObj = { "path" : "", "value" : ''};
     skValObj.path = objArr[i].sk_path;
 
-    if (objArr[i].sk_path == "navigation.attitude") {
-      if (objArr[i].name == "ROLL")
-        attitudeObj.roll = objArr[i].data
-      if (objArr[i].name == "PTCH")
-        attitudeObj.pitch = objArr[i].data
-      if (objArr[i].name == "YAW")
-        attitudeObj.yaw = objArr[i].data
-      skValObj.value = attitudeObj;
+    if (objArr[i].sk_path === "navigation.attitude.roll") {
+      attitudeObj.roll = objArr[i].data;
+      attitudeUpdated = true;
+      continue;
     }
-    else {
-      skValObj.value = objArr[i].data; 
+    if (objArr[i].sk_path === "navigation.attitude.pitch") {
+      attitudeObj.pitch = objArr[i].data;
+      attitudeUpdated = true;
+      continue;
     }
+    if (objArr[i].sk_path === "navigation.attitude.yaw") {
+      attitudeObj.yaw = objArr[i].data;
+      attitudeUpdated = true;
+      continue;
+    }
+
+    skValObj.value = objArr[i].data; 
     if (skValObj.path != ''){
       ValObjArr.push(skValObj);
     }
+  }
+  if (attitudeUpdated) {
+    ValObjArr.push({
+      path: "navigation.attitude",
+      value: attitudeObj
+    });
   }
   return ValObjArr;
 };

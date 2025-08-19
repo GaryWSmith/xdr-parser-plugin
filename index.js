@@ -52,7 +52,7 @@ module.exports = function (app) {
  
     app.signalk.on(sentenceEventName, xdrProcCallback);
     app.debug('Plugin started');
-    app.setProviderStatus("Processing XDR Strings."); 
+    app.setPluginStatus("Processing XDR Strings."); 
   };
 
   plugin.stop = function () {
@@ -62,7 +62,7 @@ module.exports = function (app) {
       xdrProcCallback = undefined;
     }
      app.debug('Plugin stopped');
-     app.setProviderStatus("Plugin stopped."); 
+     app.setPluginStatus("Plugin stopped."); 
   };
 
    plugin.schema = {
