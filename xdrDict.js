@@ -48,19 +48,19 @@
 			"units" : "Deg",
 			"name" : "PTCH",
 			"expression" : "(x*pi/180)",
-			"sk_path" : "navigation.attitude" },
+			"sk_path" : "navigation.attitude.pitch" },
 
 			{"type" : "Roll",
 			"data" : "Angles",
 			"units" : "Deg",
 			"name" : "ROLL",
 			"expression" : "(x*pi/180)",
-			"sk_path" : "navigation.attitude" },
+			"sk_path" : "navigation.attitude.roll" },
 
 			{"type" : "Yaw",
 			"data" : "Angles",
 			"units" : "Deg",
 			"name" : "YAW",
 			"expression" : "(x*pi/180)",
-			"sk_path" : "navigation.attitude" } 
+			"sk_path" : "navigation.attitude.yaw" } 
 ]}

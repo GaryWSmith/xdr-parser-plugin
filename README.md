@@ -31,17 +31,7 @@ If a match is found then:
 
 The objects are then used to generate SignalK delta objects - 
 {path : "dictionary defined path", values : "manipulated value from sentence"]} 
-	
-Objects with an assigned path of "navigation.attitude" i.e. (Roll, Pitch and Yaw) receive special treatment as the navigation.attitude values are an object of roll, pitch and yaw values. For example:
-	
-	{
-          "path": "navigation.attitude",
-          "value": {
-            "roll": -0.0581,
-            "pitch": 0.345,
-            "yaw": 0.0012
-          }
-        }
+
 	
 This is an example of the dictionary as it is stored internally: 
 
@@ -58,6 +48,21 @@ This is an example of the dictionary as it is stored internally:
 			"name" : "fuel#0",
 			"expression" : "(x/300)",
 			"sk_path" : "tanks.fuel.0.currentLevel" }
+
+
+## 	navigation.attitude
+The path "navigation.attitude" contains three values (roll, paitch, yaw) instead of a single value as most path have. To properly populate the "navigation.attitude" path you should specify which value(s) the XDR should assign. The way to do this is to add .roll, .pitch or .yaw to the sk_path. 
+Here is an example:
+{
+  "type": "Attitude",
+  "data": "angle",
+  "units": "deg",
+  "name": "Roll",
+  "expression": "(x*pi/180)",
+  "sk_path": "navigation.attitude.roll"
+
+
+If attitude data is devided over multiple XDR messages, only the value(s) in the messages will be updated, other value(s) will remain unchanged.
 
 
 # Input Data
